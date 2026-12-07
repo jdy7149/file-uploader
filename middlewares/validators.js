@@ -11,8 +11,6 @@ const validateSignup = [
     .bail()
     .isAlphanumeric()
     .withMessage('Username may contain only letters and numbers.'),
-  validateName('firstName', 'First name'),
-  validateName('lastName', 'Last name'),
   body('password')
     .notEmpty()
     .withMessage('Password is required.')

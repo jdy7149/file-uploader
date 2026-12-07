@@ -1,4 +1,4 @@
-const queries = require('../db/queries');
+const { prisma } = require('../lib/prisma.js');
 const bcrypt = require('bcryptjs');
 const { validationResult, matchedData } = require('express-validator');
 const { validateSignup } = require('../middlewares/validators');
@@ -13,32 +13,30 @@ const signupPost = [
     const errors = validationResult(req);
     const values = {
       username: req.body?.username,
-      firstName: req.body?.firstName,
-      lastName: req.body?.lastName,
     };
 
     if (!errors.isEmpty()) {
-      return res.status(400).render('signup', { errors: errors.array(), values });
+      return res
+        .status(400)
+        .render('signup', { errors: errors.array(), values });
     }
 
-    const { username, firstName, lastName, password } = matchedData(req);
+    const { username, password } = matchedData(req);
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const user = await queries.createUser({
-      username,
-      passwordHash,
-      firstName,
-      lastName,
+    const user = await prisma.user.create({
+      data: {
+        username,
+        password: passwordHash,
+      },
     });
 
     if (!user) {
-      return res
-        .status(409)
-        .render('signup', {
-          errors: [{ msg: 'The username is already taken.' }],
-          values,
-        });
+      return res.status(409).render('signup', {
+        errors: [{ msg: 'The username is already taken.' }],
+        values,
+      });
     }
 
     res.redirect('/login');

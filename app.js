@@ -2,7 +2,7 @@ const path = require('node:path');
 const express = require('express');
 const expressSession = require('express-session');
 const { PrismaSessionStore } = require('@quixo3/prisma-session-store');
-const prisma = require('./lib/prisma');
+const { prisma } = require('./lib/prisma.js');
 const passport = require('./middlewares/passport');
 
 const indexRouter = require('./routes/index');
