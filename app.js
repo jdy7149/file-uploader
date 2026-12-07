@@ -1,6 +1,8 @@
 const path = require('node:path');
 const express = require('express');
-const session = require('express-session');
+const expressSession = require('express-session');
+const { PrismaSessionStore } = require('@quixo3/prisma-session-store');
+const prisma = require('./lib/prisma');
 const passport = require('./middlewares/passport');
 
 const indexRouter = require('./routes/index');
@@ -21,10 +23,19 @@ app.use(express.urlencoded({ extended: false }));
 
 // Set session
 app.use(
-  session({
-    secret: 'cats',
+  expressSession({
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000, // ms
+      httpOnly: true,
+      sameSite: 'lax',
+    },
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    store: new PrismaSessionStore(prisma, {
+      checkPeriod: 2 * 60 * 1000, //ms
+      dbRecordIdIsSessionId: true,
+    }),
   }),
 );
 

@@ -52,3 +52,10 @@ model File {
 
   @@index([userId, folderId])
 }
+
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime
+}
