@@ -1,4 +1,5 @@
-const { body } = require('express-validator');
+const { body, param } = require('express-validator');
+const { prisma } = require('../lib/prisma.js');
 
 const validateSignup = [
   body('username')
@@ -33,4 +34,25 @@ const validateSignup = [
     .hide(),
 ];
 
-module.exports = { validateSignup };
+const validateFolder = param('folderId')
+  .optional()
+  .isInt({ min: 1, max: 2147483647 })
+  .withMessage('Invalid folder ID.')
+  .bail()
+  .toInt()
+  .custom(async (value, { req }) => {
+    const folder = await prisma.folder.findUnique({
+      where: {
+        id: value,
+        userId: req.user.id,
+      },
+    });
+
+    if (!folder) {
+      throw new Error('Folder not found.');
+    }
+
+    return true;
+  });
+
+module.exports = { validateSignup, validateFolder };
