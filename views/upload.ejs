@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head', { pageTitle: 'Upload file' }) %>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Upload file</h1>
+        <%- include('partials/form-errors') %>
+        <form method="post" action="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>" enctype="multipart/form-data">
+          <div>
+            <label for="file">File</label>
+            <input type="file" multiple name="file" id="file" />
+          </div>
+          <button class="button" type="submit">Upload</button>
+        </form>
+
+        <a href="<%= folderId ? `/folder/${folderId}` : '/' %>">
+          Cancel
+        </a>
+      </section>
+    </main>
+  </body>
+</html>

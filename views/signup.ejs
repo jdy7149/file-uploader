@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head', { pageTitle: 'Sign up' }) %>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>Create an account</h1>
+        <%- include('partials/form-errors') %>
+        <form method="post" action="/signup">
+          <div>
+            <label for="username">Username</label>
+            <input id="username" name="username" value="<%= values.username %>" minlength="4" maxlength="24" pattern="[A-Za-z0-9]+" required />
+            <p>Use 4 to 24 letters or numbers.</p>
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="8" required />
+            <p>Use at least 8 characters.</p>
+          </div>
+          <div>
+            <label for="passwordConfirmation">Confirm password</label>
+            <input id="passwordConfirmation" name="passwordConfirmation" type="password" required />
+          </div>
+          <button type="submit">Create account</button>
+        </form>
+        <p>Already have an account? <a href="/login">Log in</a></p>
+      </section>
+    </main>
+  </body>
+</html>

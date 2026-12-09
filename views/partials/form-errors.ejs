@@ -1,0 +1,7 @@
+<% if (locals.errors?.length) { %>
+  <ul class="form-errors">
+    <% for (const error of locals.errors) { %>
+      <li><%= error.msg %></li>
+    <% } %>
+  </ul>
+<% } -%>
