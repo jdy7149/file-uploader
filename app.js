@@ -8,6 +8,7 @@ const passport = require('./middlewares/passport');
 const indexRouter = require('./routes/index');
 const signupRouter = require('./routes/signup');
 const loginRouter = require('./routes/login');
+const folderRouter = require('./routes/folder');
 const app = express();
 
 // Set view template
@@ -51,6 +52,7 @@ app.use((req, res, next) => {
 app.use('/', indexRouter);
 app.use('/signup', signupRouter);
 app.use('/login', loginRouter);
+app.use('/folder', folderRouter);
 
 const PORT = process.env.PORT || 3000;
 
