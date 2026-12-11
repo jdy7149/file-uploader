@@ -1,4 +1,14 @@
-const { body, param } = require('express-validator');
+const { body, param, validationResult } = require('express-validator');
+
+const checkValidation = (req, res, next) => {
+  const errors = validationResult(req);
+
+  if (!errors.isEmpty()) {
+    return res.status(400).send(errors.array());
+  }
+
+  next();
+};
 
 const validateSignup = [
   body('username')
@@ -51,8 +61,15 @@ const validateFolderName = body('name')
   .isLength({ max: 100 })
   .withMessage('Folder name must not exceed 100 characters.');
 
-module.exports = {
-  validateSignup,
+const validateFolderParams = [validateFolderId, checkValidation];
+const validateFolderForm = [
   validateFolderId,
   validateFolderName,
+  checkValidation,
+];
+
+module.exports = {
+  validateSignup,
+  validateFolderParams,
+  validateFolderForm,
 };
