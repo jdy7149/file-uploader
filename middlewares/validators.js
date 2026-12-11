@@ -53,6 +53,7 @@ const validateFolder = [
         throw new Error('Folder not found.');
       }
 
+      req.folder = folder;
       return true;
     }),
   // Handle errors before other middlewares (multer, db querying)
