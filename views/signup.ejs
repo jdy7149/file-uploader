@@ -4,8 +4,9 @@
     <%- include('partials/head', { pageTitle: 'Sign up' }) %>
   </head>
   <body>
-    <main>
-      <section>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel form-panel">
         <h1>Create an account</h1>
         <%- include('partials/form-errors') %>
         <form method="post" action="/signup">
@@ -23,10 +24,11 @@
             <label for="passwordConfirmation">Confirm password</label>
             <input id="passwordConfirmation" name="passwordConfirmation" type="password" required />
           </div>
-          <button type="submit">Create account</button>
+          <button class="button" type="submit">Create account</button>
         </form>
         <p>Already have an account? <a href="/login">Log in</a></p>
       </section>
     </main>
+    <%- include('partials/footer') %>
   </body>
 </html>

@@ -4,14 +4,18 @@
     <%- include('partials/head', { pageTitle: 'Upload file' }) %>
   </head>
   <body>
-    <main>
-      <section>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel form-panel">
         <h1>Upload file</h1>
         <%- include('partials/form-errors') %>
         <form method="post" action="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>" enctype="multipart/form-data">
           <div>
             <label for="file">File</label>
             <input type="file" multiple name="file" id="file" />
+            <div aria-live="polite">
+              <ul class="selected-files" id="selected-files" aria-label="Selected files" hidden></ul>
+            </div>
           </div>
           <button class="button" type="submit">Upload</button>
         </form>
@@ -21,5 +25,24 @@
         </a>
       </section>
     </main>
+    <%- include('partials/footer') %>
+
+    <script>
+      const fileInput = document.querySelector('#file');
+      const selectedFiles = document.querySelector('#selected-files');
+
+      fileInput.addEventListener('change', () => {
+        const items = document.createDocumentFragment();
+
+        for (const file of fileInput.files) {
+          const item = document.createElement('li');
+          item.textContent = file.name;
+          items.append(item);
+        }
+
+        selectedFiles.replaceChildren(items);
+        selectedFiles.hidden = fileInput.files.length === 0;
+      });
+    </script>
   </body>
 </html>

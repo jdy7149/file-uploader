@@ -4,9 +4,65 @@
     <%- include('partials/head', { pageTitle: 'Dashboard' }) %>
   </head>
   <body>
-    <main>
-      <section>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel">
+        <div class="file-toolbar">
+          <h1>Files</h1>
+          <div class="actions">
+            <% if (folderId) { %>
+              <a class="button button-secondary" href="<%= parentId ? `/folder/${parentId}` : '/' %>" aria-label="Parent folder">..</a>
+            <% } %>
+            <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>">
+              Upload files
+            </a>
+            <button class="button" type="button" id="new-folder" aria-haspopup="dialog">New folder</button>
+          </div>
+        </div>
+        <% if (folders.length || files.length) { %>
+          <ul class="file-list" role="list">
+            <% folders.forEach((folder) => { %>
+              <li class="folder-entry"><a href="/folder/<%= folder.id %>"><%= folder.name %></a></li>
+            <% }) %>
+            <% files.forEach((file) => { %>
+              <li class="file-entry"><%= file.filename %></li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="empty-list">No files or folders yet.</p>
+        <% } %>
       </section>
     </main>
+    <%- include('partials/footer') %>
+
+    <dialog id="create-folder" aria-labelledby="create-folder-title">
+      <h2 id="create-folder-title">Create folder</h2>
+      <form method="post" action="<%= folderId ? `/folder/${folderId}/create-folder` : '/create-folder' %>">
+        <div>
+          <label for="folder-name">Folder name</label>
+          <input
+            type="text"
+            id="folder-name"
+            name="name"
+            maxlength="100"
+            pattern=".*\S.*"
+            title="Enter at least one non-space character."
+            required
+            autofocus
+          />
+        </div>
+        <div class="actions">
+          <button class="button" type="submit">Create folder</button>
+          <button class="button button-secondary" type="submit" formmethod="dialog" formnovalidate>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      const createFolderDialog = document.querySelector('#create-folder');
+      document.querySelector('#new-folder').addEventListener('click', () => {
+        createFolderDialog.showModal();
+      });
+    </script>
   </body>
 </html>

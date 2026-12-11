@@ -4,8 +4,9 @@
     <%- include('partials/head', { pageTitle: 'Log in' }) %>
   </head>
   <body>
-    <main>
-      <section>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel form-panel">
         <h1>Log in</h1>
         <form method="post" action="/login">
           <div>
@@ -21,5 +22,6 @@
         <p>New to the File Uploader? <a href="/signup">Sign up</a></p>
       </section>
     </main>
+    <%- include('partials/footer') %>
   </body>
 </html>
