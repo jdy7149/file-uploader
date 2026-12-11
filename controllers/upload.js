@@ -1,6 +1,8 @@
 const fs = require('node:fs/promises');
 const multer = require('multer');
 const { prisma } = require('../lib/prisma.js');
+const { matchedData } = require('express-validator');
+const { validateFolder } = require('../middlewares/validators.js');
 
 const upload = multer({
   dest: 'uploads/',
@@ -10,18 +12,24 @@ const upload = multer({
   },
 });
 
-function uploadGet(req, res) {
-  res.render('upload', { folderId: req.params.folderId ?? null });
-}
+const uploadGet = [
+  validateFolder,
+  (req, res) => {
+    const { folderId = null } = matchedData(req);
+
+    res.render('upload', { folderId });
+  },
+];
 
 const uploadPost = [
+  validateFolder,
   upload.array('file', 12),
   async (req, res, next) => {
-    const { folderId } = req.params;
+    const { folderId = null } = matchedData(req);
 
     if (!req.files || req.files.length === 0) {
       return res.status(400).render('upload', {
-        folderId: folderId ?? null,
+        folderId: folderId,
         errors: [{ msg: 'Please select at least one file.' }],
       });
     }
@@ -32,7 +40,7 @@ const uploadPost = [
       size: file.size,
       mimeType: file.mimetype,
       userId: req.user.id,
-      folderId: folderId === undefined ? null : Number(folderId),
+      folderId: folderId,
     }));
 
     try {
@@ -45,7 +53,7 @@ const uploadPost = [
       return next(error);
     }
 
-    return res.redirect('/');
+    return res.redirect(folderId ? `/folder/${folderId}` : '/');
   },
 ];
 

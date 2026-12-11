@@ -1,24 +1,31 @@
 const { prisma } = require('../lib/prisma.js');
+const { matchedData } = require('express-validator');
+const { validateFolder } = require('../middlewares/validators.js');
 
-async function folderGet(req, res) {
-  const userId = req.user.id;
-  const { folderId: folderParam } = req.params;
-  const folderId = folderParam === undefined ? null : Number(folderParam);
+const folderGet = [
+  validateFolder,
+  async (req, res) => {
+    const userId = req.user.id;
 
-  const [folders, files] = await Promise.all([
-    prisma.folder.findMany({
-      where: { userId: userId, parentId: folderId },
-    }),
-    prisma.file.findMany({
-      where: { userId: userId, folderId: folderId },
-    }),
-  ]);
+    const { folderId = null } = matchedData(req);
 
-  res.render('index', {
-    folders,
-    files,
-  });
-}
+    const [folders, files] = await Promise.all([
+      prisma.folder.findMany({
+        where: { userId: userId, parentId: folderId },
+      }),
+      prisma.file.findMany({
+        where: { userId: userId, folderId: folderId },
+      }),
+    ]);
+
+    res.render('index', {
+      folderId,
+      parentId: req.folder?.parentId ?? null,
+      folders,
+      files,
+    });
+  },
+];
 
 module.exports = {
   folderGet,
