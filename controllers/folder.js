@@ -1,6 +1,9 @@
 const { prisma } = require('../lib/prisma.js');
 const { matchedData } = require('express-validator');
-const { validateFolder } = require('../middlewares/validators.js');
+const {
+  validateFolder,
+  validateCreateFolder,
+} = require('../middlewares/validators.js');
 
 const folderGet = [
   validateFolder,
@@ -27,6 +30,24 @@ const folderGet = [
   },
 ];
 
+const createFolderPost = [
+  validateCreateFolder,
+  async (req, res) => {
+    const { name, folderId = null } = matchedData(req);
+
+    await prisma.folder.create({
+      data: {
+        name,
+        userId: req.user.id,
+        parentId: folderId,
+      },
+    });
+
+    res.redirect(folderId ? `/folder/${folderId}` : '/');
+  },
+];
+
 module.exports = {
   folderGet,
+  createFolderPost,
 };

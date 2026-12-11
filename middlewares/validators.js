@@ -34,38 +34,58 @@ const validateSignup = [
     .hide(),
 ];
 
-const validateFolder = [
-  param('folderId')
-    .optional()
-    .isInt({ min: 1, max: 2147483647 })
-    .withMessage('Invalid folder ID.')
-    .bail()
-    .toInt()
-    .custom(async (value, { req }) => {
-      const folder = await prisma.folder.findUnique({
-        where: {
-          id: value,
-          userId: req.user.id,
-        },
-      });
+function checkValidation(req, res, next) {
+  const errors = validationResult(req);
 
-      if (!folder) {
-        throw new Error('Folder not found.');
-      }
+  if (!errors.isEmpty()) {
+    return res.status(400).send(errors.array());
+  }
 
-      req.folder = folder;
-      return true;
-    }),
-  // Handle errors before other middlewares (multer, db querying)
-  (req, res, next) => {
-    const errors = validationResult(req);
+  next();
+}
 
-    if (!errors.isEmpty()) {
-      return res.status(400).send(errors.array());
+const validateFolderId = param('folderId')
+  .optional()
+  .isInt({ min: 1, max: 2147483647 })
+  .withMessage('Invalid folder ID.')
+  .bail()
+  .toInt()
+  .custom(async (value, { req }) => {
+    const folder = await prisma.folder.findUnique({
+      where: {
+        id: value,
+        userId: req.user.id,
+      },
+    });
+
+    if (!folder) {
+      throw new Error('Folder not found.');
     }
 
-    next();
-  },
+    req.folder = folder;
+  });
+
+const validateFolderName = body('name')
+  .isString()
+  .withMessage('Folder name must be a string.')
+  .bail()
+  .trim()
+  .notEmpty()
+  .withMessage('Folder name is required.')
+  .bail()
+  .isLength({ max: 100 })
+  .withMessage('Folder name must not exceed 100 characters.');
+
+const validateFolder = [validateFolderId, checkValidation];
+
+const validateCreateFolder = [
+  validateFolderId,
+  validateFolderName,
+  checkValidation,
 ];
 
-module.exports = { validateSignup, validateFolder };
+module.exports = {
+  validateSignup,
+  validateFolder,
+  validateCreateFolder,
+};
