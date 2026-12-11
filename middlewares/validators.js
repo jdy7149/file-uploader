@@ -1,5 +1,4 @@
-const { body, param, validationResult } = require('express-validator');
-const { prisma } = require('../lib/prisma.js');
+const { body, param } = require('express-validator');
 
 const validateSignup = [
   body('username')
@@ -34,36 +33,12 @@ const validateSignup = [
     .hide(),
 ];
 
-function checkValidation(req, res, next) {
-  const errors = validationResult(req);
-
-  if (!errors.isEmpty()) {
-    return res.status(400).send(errors.array());
-  }
-
-  next();
-}
-
 const validateFolderId = param('folderId')
   .optional()
   .isInt({ min: 1, max: 2147483647 })
   .withMessage('Invalid folder ID.')
   .bail()
-  .toInt()
-  .custom(async (value, { req }) => {
-    const folder = await prisma.folder.findUnique({
-      where: {
-        id: value,
-        userId: req.user.id,
-      },
-    });
-
-    if (!folder) {
-      throw new Error('Folder not found.');
-    }
-
-    req.folder = folder;
-  });
+  .toInt();
 
 const validateFolderName = body('name')
   .isString()
@@ -76,16 +51,8 @@ const validateFolderName = body('name')
   .isLength({ max: 100 })
   .withMessage('Folder name must not exceed 100 characters.');
 
-const validateFolder = [validateFolderId, checkValidation];
-
-const validateCreateFolder = [
-  validateFolderId,
-  validateFolderName,
-  checkValidation,
-];
-
 module.exports = {
   validateSignup,
-  validateFolder,
-  validateCreateFolder,
+  validateFolderId,
+  validateFolderName,
 };
