@@ -1,4 +1,4 @@
-const { body, param } = require('express-validator');
+const { body, param, validationResult } = require('express-validator');
 const { prisma } = require('../lib/prisma.js');
 
 const validateSignup = [
@@ -34,25 +34,37 @@ const validateSignup = [
     .hide(),
 ];
 
-const validateFolder = param('folderId')
-  .optional()
-  .isInt({ min: 1, max: 2147483647 })
-  .withMessage('Invalid folder ID.')
-  .bail()
-  .toInt()
-  .custom(async (value, { req }) => {
-    const folder = await prisma.folder.findUnique({
-      where: {
-        id: value,
-        userId: req.user.id,
-      },
-    });
+const validateFolder = [
+  param('folderId')
+    .optional()
+    .isInt({ min: 1, max: 2147483647 })
+    .withMessage('Invalid folder ID.')
+    .bail()
+    .toInt()
+    .custom(async (value, { req }) => {
+      const folder = await prisma.folder.findUnique({
+        where: {
+          id: value,
+          userId: req.user.id,
+        },
+      });
 
-    if (!folder) {
-      throw new Error('Folder not found.');
+      if (!folder) {
+        throw new Error('Folder not found.');
+      }
+
+      return true;
+    }),
+  // Handle errors before other middlewares (multer, db querying)
+  (req, res, next) => {
+    const errors = validationResult(req);
+
+    if (!errors.isEmpty()) {
+      return res.status(400).send(errors.array());
     }
 
-    return true;
-  });
+    next();
+  },
+];
 
 module.exports = { validateSignup, validateFolder };
