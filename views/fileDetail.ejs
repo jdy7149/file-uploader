@@ -5,21 +5,31 @@
   </head>
   <body>
     <%- include('partials/header') %>
-    <main class="container page">
-      <section class="panel">
-        <div class="file-toolbar">
-          <h1><%= file.filename %></h1>
-          <a href="<%= file.folderId ? `/folder/${file.folderId}` : '/' %>"><%= file.folderId ? 'Back to folder' : 'Back to files' %></a>
+    <main class="container page detail-page">
+      <% const timestamp = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }); %>
+      <a class="back-link" href="<%= file.folderId ? `/folder/${file.folderId}` : '/' %>"><%= file.folderId ? 'Back to folder' : 'Back to files' %></a>
+      <section class="panel detail-panel" aria-labelledby="file-title">
+        <div class="detail-heading">
+          <span class="item-icon file-icon" aria-hidden="true"></span>
+          <h1 id="file-title"><%= file.filename %></h1>
         </div>
         <dl class="file-details">
-          <dt>Size</dt>
-          <dd><%= new Intl.NumberFormat('en', { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(file.size) %></dd>
-          <dt>Type</dt>
-          <dd><%= file.mimeType %></dd>
-          <dt>Uploaded</dt>
-          <dd><time datetime="<%= file.createdAt.toISOString() %>"><%= file.createdAt.toUTCString() %></time></dd>
-          <dt>Last updated</dt>
-          <dd><time datetime="<%= file.updatedAt.toISOString() %>"><%= file.updatedAt.toUTCString() %></time></dd>
+          <div>
+            <dt>Size</dt>
+            <dd><%= new Intl.NumberFormat('en', { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(file.size) %></dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd><%= file.mimeType %></dd>
+          </div>
+          <div>
+            <dt>Uploaded</dt>
+            <dd><time datetime="<%= file.createdAt.toISOString() %>"><%= timestamp.format(file.createdAt) %> UTC</time></dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd><time datetime="<%= file.updatedAt.toISOString() %>"><%= timestamp.format(file.updatedAt) %> UTC</time></dd>
+          </div>
         </dl>
         <div class="actions">
           <a class="button" href="/file/<%= file.id %>/download">Download</a>

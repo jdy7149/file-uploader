@@ -6,35 +6,78 @@
   <body>
     <%- include('partials/header') %>
     <main class="container page">
-      <section class="panel">
-        <div class="file-toolbar">
-          <h1><%= folderName ?? 'Files' %></h1>
-          <div class="actions">
-            <% if (folderId) { %>
-              <a class="button button-secondary" href="<%= parentId ? `/folder/${parentId}` : '/' %>" aria-label="Parent folder">..</a>
-            <% } %>
-            <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>">
-              Upload files
-            </a>
-            <% if (folderId) { %>
-              <a class="button button-secondary" href="/folder/<%= folderId %>/update-folder">Rename folder</a>
-            <% } %>
-            <a class="button" href="<%= folderId ? `/folder/${folderId}/create-folder` : '/create-folder' %>">New folder</a>
-          </div>
+      <% const modifiedDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }); %>
+      <div class="page-heading">
+        <h1 id="folder-title"><%= folderName ?? 'Files' %></h1>
+        <div class="actions">
+          <% if (folderId) { %>
+            <a class="button button-secondary" href="/folder/<%= folderId %>/update-folder">Rename folder</a>
+          <% } %>
+          <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}/create-folder` : '/create-folder' %>">New folder</a>
+          <a class="button" href="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>">Upload files</a>
         </div>
-        <% if (folders.length || files.length) { %>
-          <ul class="file-list" role="list">
-            <% folders.forEach((folder) => { %>
-              <li class="folder-entry"><a href="/folder/<%= folder.id %>"><%= folder.name %></a></li>
-            <% }) %>
-            <% files.forEach((file) => { %>
-              <li class="file-entry"><a href="/file/<%= file.id %>"><%= file.filename %></a></li>
-            <% }) %>
-          </ul>
-        <% } else { %>
+      </div>
+      <div class="panel file-list">
+        <% if (folderId || folders.length || files.length) { %>
+          <table aria-labelledby="folder-title">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="size-column">Size</th>
+                <th scope="col" class="date-column">Last modified</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (folderId) { %>
+                <tr>
+                  <th scope="row">
+                    <a class="item-link" href="<%= parentId ? `/folder/${parentId}` : '/' %>">
+                      <span class="item-icon folder-icon" aria-hidden="true"></span>
+                      <span class="item-name">
+                        <span aria-hidden="true">..</span>
+                        <span class="parent-label">Parent folder</span>
+                      </span>
+                    </a>
+                  </th>
+                  <td class="size-column"></td>
+                  <td class="date-column"></td>
+                </tr>
+              <% } %>
+              <% for (const folder of folders) { %>
+                <tr>
+                  <th scope="row">
+                    <a class="item-link" href="/folder/<%= folder.id %>">
+                      <span class="item-icon folder-icon" aria-hidden="true"></span>
+                      <span class="item-name"><%= folder.name %></span>
+                    </a>
+                  </th>
+                  <td class="size-column"></td>
+                  <td class="date-column">
+                    <time datetime="<%= folder.updatedAt.toISOString() %>"><%= modifiedDate.format(folder.updatedAt) %></time>
+                  </td>
+                </tr>
+              <% } %>
+              <% for (const file of files) { %>
+                <tr>
+                  <th scope="row">
+                    <a class="item-link" href="/file/<%= file.id %>">
+                      <span class="item-icon file-icon" aria-hidden="true"></span>
+                      <span class="item-name"><%= file.filename %></span>
+                    </a>
+                  </th>
+                  <td class="size-column"><%= file.size.toLocaleString('en') %> B</td>
+                  <td class="date-column">
+                    <time datetime="<%= file.updatedAt.toISOString() %>"><%= modifiedDate.format(file.updatedAt) %></time>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        <% } %>
+        <% if (!folders.length && !files.length) { %>
           <p class="empty-list">No files or folders yet.</p>
         <% } %>
-      </section>
+      </div>
     </main>
     <%- include('partials/footer') %>
   </body>

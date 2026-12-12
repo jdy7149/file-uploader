@@ -5,15 +5,15 @@
   </head>
   <body>
     <%- include('partials/header') %>
-    <main class="container page">
-      <section class="panel form-panel">
-        <h1>Upload files</h1>
+    <main class="container page form-page">
+      <section class="panel form-panel" aria-labelledby="upload-title">
+        <h1 id="upload-title">Upload files</h1>
         <%- include('partials/form-errors') %>
         <form method="post" action="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>" enctype="multipart/form-data">
           <div>
             <label for="file">Files</label>
             <input type="file" multiple name="file" id="file" aria-describedby="upload-limits" required />
-            <p id="upload-limits">Up to 12 files, 10 MiB each.</p>
+            <p class="field-hint" id="upload-limits">Up to 12 files, 10 MiB each.</p>
             <div aria-live="polite">
               <ul class="selected-files" id="selected-files" aria-label="Selected files" hidden></ul>
             </div>

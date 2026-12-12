@@ -5,21 +5,24 @@
   </head>
   <body>
     <%- include('partials/header') %>
-    <main class="container page">
-      <section class="panel form-panel">
-        <h1>Log in</h1>
+    <main class="container page form-page">
+      <section class="panel form-panel" aria-labelledby="login-title">
+        <h1 id="login-title">Log in</h1>
+        <% if (locals.error) { %>
+          <p class="form-error" role="alert"><%= error %></p>
+        <% } %>
         <form method="post" action="/login">
           <div>
             <label for="username">Username</label>
-            <input id="username" name="username" autocomplete="username" autocapitalize="none" required />
+            <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" required />
           </div>
           <div>
             <label for="password">Password</label>
             <input id="password" name="password" type="password" autocomplete="current-password" required />
           </div>
-          <button class="button" type="submit">Log in</button>
+          <button class="button button-full" type="submit">Log in</button>
         </form>
-        <p>New to the File Uploader? <a href="/signup">Sign up</a></p>
+        <p class="form-footer">New here? <a href="/signup">Sign up</a></p>
       </section>
     </main>
     <%- include('partials/footer') %>

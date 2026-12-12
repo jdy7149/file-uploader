@@ -5,28 +5,28 @@
   </head>
   <body>
     <%- include('partials/header') %>
-    <main class="container page">
-      <section class="panel form-panel">
-        <h1>Create an account</h1>
+    <main class="container page form-page">
+      <section class="panel form-panel" aria-labelledby="signup-title">
+        <h1 id="signup-title">Create an account</h1>
         <%- include('partials/form-errors') %>
         <form method="post" action="/signup">
           <div>
             <label for="username">Username</label>
-            <input id="username" name="username" value="<%= values.username %>" minlength="4" maxlength="24" pattern="[A-Za-z0-9]+" required />
-            <p>Use 4 to 24 letters or numbers.</p>
+            <input type="text" id="username" name="username" value="<%= values.username %>" minlength="4" maxlength="24" pattern="[A-Za-z0-9]+" autocomplete="username" autocapitalize="none" aria-describedby="username-hint" required />
+            <p class="field-hint" id="username-hint">Use 4 to 24 letters or numbers.</p>
           </div>
           <div>
             <label for="password">Password</label>
-            <input id="password" name="password" type="password" minlength="8" required />
-            <p>Use at least 8 characters.</p>
+            <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="password-hint" required />
+            <p class="field-hint" id="password-hint">Use at least 8 characters.</p>
           </div>
           <div>
             <label for="passwordConfirmation">Confirm password</label>
-            <input id="passwordConfirmation" name="passwordConfirmation" type="password" required />
+            <input id="passwordConfirmation" name="passwordConfirmation" type="password" autocomplete="new-password" required />
           </div>
-          <button class="button" type="submit">Create account</button>
+          <button class="button button-full" type="submit">Create account</button>
         </form>
-        <p>Already have an account? <a href="/login">Log in</a></p>
+        <p class="form-footer">Already have an account? <a href="/login">Log in</a></p>
       </section>
     </main>
     <%- include('partials/footer') %>

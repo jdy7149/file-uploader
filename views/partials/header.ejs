@@ -1,14 +1,17 @@
 <header class="site-header">
   <div class="container header-content">
-    <a class="site-brand" id="top" href="/">File Uploader</a>
+    <a class="site-brand" id="top" href="/">
+      <span class="item-icon folder-icon brand-icon" aria-hidden="true"></span>
+      File Uploader
+    </a>
     <nav class="actions account-nav" aria-label="Account">
       <% if (currentUser) { %>
-        <span><%= currentUser.username %></span>
+        <span class="account-name"><%= currentUser.username %></span>
         <form method="post" action="/logout">
           <button class="button button-secondary" type="submit">Log out</button>
         </form>
       <% } else { %>
-        <a href="/login">Log in</a>
+        <a class="button button-quiet" href="/login">Log in</a>
         <a class="button" href="/signup">Sign up</a>
       <% } %>
     </nav>
