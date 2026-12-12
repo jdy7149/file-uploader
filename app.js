@@ -9,6 +9,7 @@ const indexRouter = require('./routes/index');
 const signupRouter = require('./routes/signup');
 const loginRouter = require('./routes/login');
 const folderRouter = require('./routes/folder');
+const fileRouter = require('./routes/file.js');
 const app = express();
 
 // Set view template
@@ -53,6 +54,7 @@ app.use('/', indexRouter);
 app.use('/signup', signupRouter);
 app.use('/login', loginRouter);
 app.use('/folder', folderRouter);
+app.use('/file', fileRouter);
 
 const PORT = process.env.PORT || 3000;
 

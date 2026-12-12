@@ -10,6 +10,7 @@ const checkValidation = (req, res, next) => {
   next();
 };
 
+// Signup
 const validateSignup = [
   body('username')
     .trim()
@@ -43,8 +44,8 @@ const validateSignup = [
     .hide(),
 ];
 
+// Folder
 const validateFolderId = param('folderId')
-  .optional()
   .isInt({ min: 1, max: 2147483647 })
   .withMessage('Invalid folder ID.')
   .bail()
@@ -62,9 +63,15 @@ const validateFolderName = body('name')
   .withMessage('Folder name must not exceed 100 characters.');
 
 const validateFolderParams = [validateFolderId, checkValidation];
-const validateFolderForm = [
-  validateFolderId,
-  validateFolderName,
+const validateFolderForm = [validateFolderName, checkValidation];
+
+// File
+const validateFileParams = [
+  param('fileId')
+    .isInt({ min: 1, max: 2147483647 })
+    .withMessage('Invalid file ID.')
+    .bail()
+    .toInt(),
   checkValidation,
 ];
 
@@ -72,4 +79,5 @@ module.exports = {
   validateSignup,
   validateFolderParams,
   validateFolderForm,
+  validateFileParams,
 };
