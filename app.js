@@ -4,6 +4,7 @@ const expressSession = require('express-session');
 const { PrismaSessionStore } = require('@quixo3/prisma-session-store');
 const { prisma } = require('./lib/prisma.js');
 const passport = require('./middlewares/passport');
+const errorHandler = require('./middlewares/errorHandler');
 
 const indexRouter = require('./routes/index');
 const signupRouter = require('./routes/signup');
@@ -55,6 +56,9 @@ app.use('/signup', signupRouter);
 app.use('/login', loginRouter);
 app.use('/folder', folderRouter);
 app.use('/file', fileRouter);
+
+// Set error handler
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 
