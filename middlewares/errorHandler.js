@@ -1,4 +1,5 @@
 const { Prisma } = require('../generated/prisma');
+const { StorageApiError } = require('@supabase/supabase-js');
 const multer = require('multer');
 const HttpError = require('../errors/HttpError');
 
@@ -24,7 +25,7 @@ function normalizeMulterError(err) {
       return new HttpError(413, 'File size must not exceed 10 MiB.');
 
     case 'LIMIT_FILE_COUNT':
-      return new HttpError(400, 'You can upload up to 12 files.');
+      return new HttpError(400, 'You can upload up to 4 files.');
 
     case 'LIMIT_UNEXPECTED_FILE':
       return new HttpError(400, 'Unexpected file field or too many files.');
@@ -46,6 +47,54 @@ function normalizeMulterError(err) {
   }
 }
 
+function normalizeStorageError(err) {
+  const code = err.code ?? err.statusCode;
+  const status = Number(err.statusCode) || Number(err.status);
+
+  switch (code) {
+    case 'NoSuchKey':
+    case 'not_found':
+      return new HttpError(404, 'Uploaded file is missing.');
+
+    case 'EntityTooLarge':
+      return new HttpError(413, 'File exceeds the storage size limit.');
+
+    case 'InvalidMimeType':
+      return new HttpError(415, 'This file type is not supported.');
+
+    case 'ResourceAlreadyExists':
+    case 'KeyAlreadyExists':
+    case 'already_exists':
+      return new HttpError(409, 'A file already exists at this storage path.');
+
+    case 'NoSuchBucket':
+    case 'TenantNotFound':
+    case 'AccessDenied':
+    case 'InvalidJWT':
+      console.error('Supabase Storage configuration or access error:', err);
+      return new HttpError(502, 'File storage request failed.');
+  }
+
+  // Fall back to HTTP status codes.
+  switch (status) {
+    case 404:
+      return new HttpError(404, 'Storage resource not found.');
+
+    case 413:
+      return new HttpError(413, 'File exceeds the storage size limit.');
+
+    case 415:
+      return new HttpError(415, 'This file type is not supported.');
+
+    case 409:
+      return new HttpError(409, 'Storage resource already exists.');
+
+    default:
+      console.error('Supabase Storage request failed:', err);
+      return new HttpError(502, 'File storage request failed.');
+  }
+}
+
 function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
@@ -55,6 +104,8 @@ function errorHandler(err, req, res, next) {
     err = normalizeDbError(err);
   } else if (err instanceof multer.MulterError) {
     err = normalizeMulterError(err);
+  } else if (err instanceof StorageApiError) {
+    err = normalizeStorageError(err);
   }
 
   if (err instanceof HttpError) {

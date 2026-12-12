@@ -1,39 +1,33 @@
-const fs = require('node:fs/promises');
 const { prisma } = require('../lib/prisma.js');
-const HttpError = require('../errors/HttpError');
+const { uploadsBucket } = require('../lib/supabase');
 
 function fileDetailGet(req, res) {
   res.render('fileDetail', { file: req.file });
 }
 
-function downloadFileGet(req, res, next) {
+async function downloadFileGet(req, res) {
   const { path, filename } = req.file;
 
-  res.download(
-    path,
-    filename,
-    {
-      headers: {
-        'Cache-Control': 'private, no-store',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    },
-    (error) => {
-      if (error?.code === 'ENOENT' && !res.headersSent) {
-        return next(new HttpError(404, 'Uploaded file is missing.'));
-      }
+  const { data, error } = await uploadsBucket.createSignedUrl(path, 60);
 
-      if (error) {
-        next(error);
-      }
-    },
-  );
+  if (error) {
+    throw error;
+  }
+
+  const downloadUrl = new URL(data.signedUrl);
+  downloadUrl.searchParams.set('download', filename);
+  res.set('Cache-Control', 'private, no-store').redirect(downloadUrl.href);
 }
 
 async function deleteFilePost(req, res) {
   const { id, userId, path, folderId } = req.file;
 
-  await fs.rm(path, { force: true });
+  const { error } = await uploadsBucket.remove([path]);
+
+  if (error) {
+    throw error;
+  }
+
   await prisma.file.deleteMany({ where: { id, userId } });
 
   res.redirect(folderId ? `/folder/${folderId}` : '/');
