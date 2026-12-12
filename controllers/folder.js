@@ -1,5 +1,7 @@
 const { prisma } = require('../lib/prisma.js');
+const { Prisma } = require('../generated/prisma');
 const { matchedData } = require('express-validator');
+const HttpError = require('../errors/HttpError');
 
 // Read
 async function folderGet(req, res) {
@@ -79,9 +81,20 @@ async function updateFolderPost(req, res) {
 async function deleteFolderPost(req, res) {
   const { id: folderId, parentId } = req.folder;
 
-  await prisma.folder.delete({
-    where: { id: folderId, userId: req.user.id },
-  });
+  try {
+    await prisma.folder.delete({
+      where: { id: folderId, userId: req.user.id },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2003'
+    ) {
+      throw new HttpError(409, 'Only empty folders can be deleted.');
+    }
+
+    throw error;
+  }
 
   res.redirect(parentId ? `/folder/${parentId}` : '/');
 }

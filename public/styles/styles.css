@@ -173,6 +173,17 @@ h1 {
   background: var(--danger-surface);
 }
 
+.button-danger:disabled {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--muted);
+  cursor: default;
+}
+
+.folder-actions .field-hint {
+  text-align: end;
+}
+
 .button-full {
   width: 100%;
 }

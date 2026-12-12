@@ -6,19 +6,38 @@
   <body>
     <%- include('partials/header') %>
     <main class="container page">
-      <% const modifiedDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }); %>
+      <%
+        const modifiedDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+        const isEmpty = !folders.length && !files.length;
+      %>
       <div class="page-heading">
         <h1 id="folder-title"><%= folderName ?? 'Files' %></h1>
-        <div class="actions">
-          <% if (folderId) { %>
-            <a class="button button-secondary" href="/folder/<%= folderId %>/update-folder">Rename folder</a>
+        <div class="folder-actions">
+          <div class="actions">
+            <% if (folderId) { %>
+              <a class="button button-secondary" href="/folder/<%= folderId %>/update-folder">Rename folder</a>
+            <% } %>
+            <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}/create-folder` : '/create-folder' %>">New folder</a>
+            <a class="button" href="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>">Upload files</a>
+            <% if (folderId) { %>
+              <form method="post" action="/folder/<%= folderId %>/delete-folder">
+                <button
+                  class="button button-danger"
+                  type="submit"
+                  <% if (!isEmpty) { %>disabled aria-describedby="delete-folder-hint"<% } %>
+                >
+                  Delete folder
+                </button>
+              </form>
+            <% } %>
+          </div>
+          <% if (folderId && !isEmpty) { %>
+            <p class="field-hint" id="delete-folder-hint">Only empty folders can be deleted.</p>
           <% } %>
-          <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}/create-folder` : '/create-folder' %>">New folder</a>
-          <a class="button" href="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>">Upload files</a>
         </div>
       </div>
       <div class="panel file-list">
-        <% if (folderId || folders.length || files.length) { %>
+        <% if (folderId || !isEmpty) { %>
           <table aria-labelledby="folder-title">
             <thead>
               <tr>
@@ -74,7 +93,7 @@
             </tbody>
           </table>
         <% } %>
-        <% if (!folders.length && !files.length) { %>
+        <% if (isEmpty) { %>
           <p class="empty-list">No files or folders yet.</p>
         <% } %>
       </div>
