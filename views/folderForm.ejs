@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head', { pageTitle: title }) %>
+  </head>
+  <body>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel form-panel">
+        <h1><%= title %></h1>
+        <%- include('partials/form-errors') %>
+        <form method="post">
+          <div>
+            <label for="folder-name">Folder name</label>
+            <input
+              type="text"
+              id="folder-name"
+              name="name"
+              value="<%= name %>"
+              maxlength="100"
+              pattern=".*\S.*"
+              title="Enter at least one non-space character."
+              required
+              autofocus
+            />
+          </div>
+          <div class="actions">
+            <button class="button" type="submit"><%= title %></button>
+            <a class="button button-secondary" href="<%= cancelUrl %>">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </main>
+    <%- include('partials/footer') %>
+  </body>
+</html>

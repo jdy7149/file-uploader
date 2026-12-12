@@ -1,28 +1,28 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <%- include('partials/head', { pageTitle: 'Upload file' }) %>
+    <%- include('partials/head', { pageTitle: 'Upload files' }) %>
   </head>
   <body>
     <%- include('partials/header') %>
     <main class="container page">
       <section class="panel form-panel">
-        <h1>Upload file</h1>
+        <h1>Upload files</h1>
         <%- include('partials/form-errors') %>
         <form method="post" action="<%= folderId ? `/folder/${folderId}/upload` : '/upload' %>" enctype="multipart/form-data">
           <div>
-            <label for="file">File</label>
-            <input type="file" multiple name="file" id="file" />
+            <label for="file">Files</label>
+            <input type="file" multiple name="file" id="file" aria-describedby="upload-limits" required />
+            <p id="upload-limits">Up to 12 files, 10 MiB each.</p>
             <div aria-live="polite">
               <ul class="selected-files" id="selected-files" aria-label="Selected files" hidden></ul>
             </div>
           </div>
-          <button class="button" type="submit">Upload</button>
+          <div class="actions">
+            <button class="button" type="submit">Upload</button>
+            <a class="button button-secondary" href="<%= folderId ? `/folder/${folderId}` : '/' %>">Cancel</a>
+          </div>
         </form>
-
-        <a href="<%= folderId ? `/folder/${folderId}` : '/' %>">
-          Cancel
-        </a>
       </section>
     </main>
     <%- include('partials/footer') %>

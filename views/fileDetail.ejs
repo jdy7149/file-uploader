@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head', { pageTitle: file.filename }) %>
+  </head>
+  <body>
+    <%- include('partials/header') %>
+    <main class="container page">
+      <section class="panel">
+        <div class="file-toolbar">
+          <h1><%= file.filename %></h1>
+          <a href="<%= file.folderId ? `/folder/${file.folderId}` : '/' %>"><%= file.folderId ? 'Back to folder' : 'Back to files' %></a>
+        </div>
+        <dl class="file-details">
+          <dt>Size</dt>
+          <dd><%= new Intl.NumberFormat('en', { style: 'unit', unit: 'byte', unitDisplay: 'long' }).format(file.size) %></dd>
+          <dt>Type</dt>
+          <dd><%= file.mimeType %></dd>
+          <dt>Uploaded</dt>
+          <dd><time datetime="<%= file.createdAt.toISOString() %>"><%= file.createdAt.toUTCString() %></time></dd>
+          <dt>Last updated</dt>
+          <dd><time datetime="<%= file.updatedAt.toISOString() %>"><%= file.updatedAt.toUTCString() %></time></dd>
+        </dl>
+        <div class="actions">
+          <a class="button" href="/file/<%= file.id %>/download">Download</a>
+          <form method="post" action="/file/<%= file.id %>/delete-file">
+            <button class="button button-danger" type="submit">Delete file</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <%- include('partials/footer') %>
+  </body>
+</html>
