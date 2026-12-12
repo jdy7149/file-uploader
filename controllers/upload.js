@@ -1,8 +1,6 @@
 const fs = require('node:fs/promises');
 const multer = require('multer');
 const { prisma } = require('../lib/prisma.js');
-const { validateFolderParams } = require('../middlewares/validators.js');
-const { loadFolder } = require('../middlewares/folder.js');
 
 const upload = multer({
   dest: 'uploads/',
@@ -12,17 +10,11 @@ const upload = multer({
   },
 });
 
-const uploadGet = [
-  validateFolderParams,
-  loadFolder,
-  (req, res) => {
-    res.render('upload', { folderId: req.folder?.id ?? null });
-  },
-];
+function uploadGet(req, res) {
+  res.render('upload', { folderId: req.folder?.id ?? null });
+}
 
 const uploadPost = [
-  validateFolderParams,
-  loadFolder,
   upload.array('file', 12),
   async (req, res, next) => {
     const folderId = req.folder?.id ?? null;

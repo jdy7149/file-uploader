@@ -3,11 +3,7 @@ const { prisma } = require('../lib/prisma.js');
 const HttpError = require('../errors/HttpError.js');
 
 const loadFolder = async (req, res, next) => {
-  const { folderId = null } = matchedData(req);
-
-  if (folderId === null) {
-    return next();
-  }
+  const { folderId } = matchedData(req);
 
   const folder = await prisma.folder.findUnique({
     where: {

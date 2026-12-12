@@ -2,41 +2,35 @@ const { Router } = require('express');
 const uploadController = require('../controllers/upload');
 const folderController = require('../controllers/folder');
 const { requireAuth } = require('../middlewares/auth');
+const { loadFolder } = require('../middlewares/folder');
+const {
+  validateFolderParams,
+  validateFolderForm,
+} = require('../middlewares/validators');
 
-const router = new Router();
+const router = Router();
 
-// Read content of folder
-router.get('/:folderId', requireAuth, folderController.folderGet);
+// Check ownership and attach req.folder before handling folder actions or uploads.
+router.use('/:folderId', requireAuth, validateFolderParams, loadFolder);
+router.get('/:folderId', folderController.folderGet);
 
-// Create folder
-router.get(
-  '/:folderId/create-folder',
-  requireAuth,
-  folderController.createFolderGet,
-);
+router.get('/:folderId/create-folder', folderController.createFolderGet);
 router.post(
   '/:folderId/create-folder',
-  requireAuth,
+  validateFolderForm,
   folderController.createFolderPost,
 );
 
-// Update folder
-router.get(
-  '/:folderId/update-folder',
-  requireAuth,
-  folderController.updateFolderGet,
-);
+router.get('/:folderId/update-folder', folderController.updateFolderGet);
 router.post(
   '/:folderId/update-folder',
-  requireAuth,
+  validateFolderForm,
   folderController.updateFolderPost,
 );
 
-// Delete folder
-router.post(':folderId/delete-folder', folderController.deleteFolderPost);
+router.post('/:folderId/delete-folder', folderController.deleteFolderPost);
 
-// Upload files
-router.get('/:folderId/upload', requireAuth, uploadController.uploadGet);
-router.post('/:folderId/upload', requireAuth, uploadController.uploadPost);
+router.get('/:folderId/upload', uploadController.uploadGet);
+router.post('/:folderId/upload', uploadController.uploadPost);
 
 module.exports = router;
